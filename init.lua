@@ -80,7 +80,7 @@ M.setup = function(_, cfg)
                                 layout = session_nethers_data.error
                             else
                                 layout = layout .. value.tag .. ":" ..
-                                    session_nethers_data[value.key]
+                                    session_nethers_data[value.key] .. "\n"
                             end
                         end
                     elseif value.enabled == true and value.key ~= "rnph" then
