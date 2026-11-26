@@ -42,6 +42,7 @@ local look = {
 }
 
 local info = {
+    { tag = "NPH",               enabled = true,  key = "rnph" },
     { tag = "Nethers",           enabled = true,  key = "nether" },
     { tag = "Bastions",          enabled = true,  key = "bastion" },
     { tag = "Fortresses",        enabled = true,  key = "fortress" },

@@ -38,11 +38,17 @@ M.setup = function(_, cfg)
 
     -- ==== INITIALIZING VARS ====
     local layout = ""
-    local data = nil
+    local session_stats_data = nil
+    local session_nethers_data = nil
     local text_handle = nil
     local text_handle_bold = nil
 
-    local endpoint = "https://paceman.gg/stats/api/getSessionStats/" ..
+    local endpoint_stats = "https://paceman.gg/stats/api/getSessionStats/" ..
+        "?name=" .. username ..
+        "&hoursBetween=" .. hoursBetween ..
+        "&hours=" .. hours
+
+    local endpoint_nethers = "https://paceman.gg/stats/api/getSessionNethers/" ..
         "?name=" .. username ..
         "&hoursBetween=" .. hoursBetween ..
         "&hours=" .. hours
@@ -63,15 +69,24 @@ M.setup = function(_, cfg)
 
         layout = ""
 
-        if data then
-            if data.error then
-                layout = data.error
+        if session_stats_data then
+            if session_stats_data.error then
+                layout = session_stats_data.error
             else
                 for _, value in ipairs(info) do
-                    if value.enabled == true then
+                    if value.enabled == true and value.key == "rnph" then
+                        if session_nethers_data then
+                            if session_nethers_data.error then
+                                layout = session_nethers_data.error
+                            else
+                                layout = layout .. value.tag .. ":" ..
+                                    session_nethers_data[value.key]
+                            end
+                        end
+                    elseif value.enabled == true and value.key ~= "rnph" then
                         layout = layout .. value.tag .. ":" ..
-                            data[value.key].count ..
-                            " (" .. data[value.key].avg .. ")\n"
+                            session_stats_data[value.key].count ..
+                            " (" .. session_stats_data[value.key].avg .. ")\n"
                     end
                 end
             end
@@ -90,8 +105,11 @@ M.setup = function(_, cfg)
     end
 
     local update_overlay = function()
-        requests.trigger_http_send(endpoint, "paceman")
-        data = requests.receive_data("paceman")
+        requests.trigger_http_send(endpoint_stats, "paceman_stats")
+        requests.trigger_http_send(endpoint_nethers, "paceman_nethers")
+        waywall.sleep(10)
+        session_stats_data = requests.receive_data("paceman_stats")
+        session_nethers_data = requests.receive_data("paceman_nethers")
     end
 
     local disable_overlay = function()
